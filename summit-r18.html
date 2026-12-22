@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Summit r18</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Nunito:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0 auto;max-width:1000px;padding:12px;background:#170a35;color:#f4efff;font:500 17px 'Chakra Petch',system-ui,sans-serif}
+h1{margin:4px 0;font-size:40px}button{font:700 17px 'Chakra Petch',system-ui;border:2px solid #7b5cff;background:#2a1760;color:#fff;border-radius:8px;padding:12px 16px;margin:4px;cursor:pointer}
+.go{background:#3df5d0;border-color:#3df5d0;color:#170a35}canvas{border-radius:18px!important;width:100%;height:24vh;display:block;border-radius:12px}
+.coach{display:flex;gap:12px;align-items:center}.coach svg{width:44%;max-width:300px}
+#say{background:#fff;color:#170a35;border-radius:16px;padding:14px;font-size:24px;font-weight:700;flex:1}.s{display:grid;grid-template-columns:repeat(4,1fr);text-align:center}.s b{display:block;font-size:clamp(26px,5vw,42px);line-height:1.1}
+#cue{font-size:26px;min-height:34px}[hidden]{display:none!important}
+body.v{max-width:none;padding:4px}
+#tube iframe{width:100%;aspect-ratio:16/9;border:0}
+#lvl{display:inline-flex;flex-direction:column;text-align:center;vertical-align:top;margin:4px}#lvl b{font-size:34px}
+#stage{position:relative;align-self:start}#tube iframe{display:block}
+#hud{position:absolute;top:8px;left:8px;background:#000a;border-radius:12px;padding:6px 12px;pointer-events:none;font-size:13px}
+#hud .s{grid-template-columns:auto auto;gap:2px 16px;text-align:left}#hud .s b{font-size:clamp(18px,2.4vw,34px)}
+#hud{display:flex;flex-direction:column;background:rgba(40,40,36,.72);border-radius:18px;padding:8px 16px 12px;min-width:150px;color:#fff;font-family:ui-rounded,'SF Pro Rounded',Nunito,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#hud .s{grid-template-columns:auto auto;gap:0 14px}
+#hud .s>div:nth-child(-n+3){grid-column:1/-1;font-size:0;display:flex;align-items:baseline;gap:5px;line-height:1.1}
+#hud .s>div:nth-child(-n+3) b{font-size:clamp(30px,3.6vw,54px);font-weight:600}
+#hud .s>div:nth-child(1)::after{content:'';align-self:center;width:18px;height:18px;border-radius:50%;background:conic-gradient(#ffd60a var(--p,0%),#ffd60a33 0);-webkit-mask:radial-gradient(circle,#0000 52%,#000 55%);mask:radial-gradient(circle,#0000 52%,#000 55%)}
+#hud .s>div:nth-child(2)::after{content:'♥';font-size:26px;color:#ff3b30}
+#hud .s>div:nth-child(3)::after{content:'CAL';font-size:20px;font-weight:700;color:#ff2d6f}
+#hud .s>div:nth-child(n+4){font-size:11px;opacity:.85}#hud .s>div:nth-child(n+4) b{font-size:clamp(16px,1.8vw,26px)}
+#bar{position:relative;height:6px;margin:14px 0 6px;border-radius:3px;background:linear-gradient(90deg,#ff8fb3,#ff2d6f)}
+#knob{position:absolute;top:50%;left:0;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;background:#ff5c8f;border:2px solid #ffc2d6;font-size:15px;line-height:28px;text-align:center}
+#pad{display:grid;grid-template-areas:"end up" ". lvl" "pause down";grid-template-columns:auto auto;justify-content:start;justify-items:stretch;align-items:center;text-align:center}
+#end{grid-area:end}#harder{grid-area:up}#level{grid-area:lvl;font-size:30px}#pause{grid-area:pause}#easier{grid-area:down}
+body.v #stage{width:min(100%,calc(95vh * 16 / 9));margin:auto}
+#hud{width:clamp(220px,22vw,340px)}#hud canvas{height:120px;margin-top:8px;border-radius:10px!important}#hud #cue{font-size:14px;min-height:0}
+#stage #ctl{position:absolute;left:8px;bottom:14%;background:#000a;border-radius:14px;padding:6px}
+#stage #ctl button{font-size:13px;padding:6px 9px;margin:2px}#stage #ctl input{width:120px}
+#stage #ctl{background:rgba(40,40,36,.72);border-radius:18px;padding:10px 14px;color:#fff;font-family:ui-rounded,'SF Pro Rounded',Nunito,system-ui,sans-serif}
+#stage #ctl button{font-family:inherit;font-weight:700;border:0;border-radius:999px;background:#ffffff26;color:#fff;padding:8px 12px}
+#stage #ctl #pause{background:linear-gradient(90deg,#ff8fb3,#ff2d6f)}
+#stage #level{font-weight:600;font-size:38px;line-height:1.1}
+#stage #ctl input{accent-color:#ff2d6f;vertical-align:middle}#stage #ctl label{font-size:13px}
+body{background:#000;color:#fff;font-family:-apple-system,'SF Pro Display',Nunito,system-ui,sans-serif}
+h1,h2{font-weight:700;margin:8px 0 0}button{font-family:inherit;background:#242424;border:0;border-radius:16px;color:#fff}.go{background:#a6ff1f;color:#000}
+input:not([type]),input[type=number]{background:#1c1c1e;color:#fff;border:0;border-radius:10px;padding:8px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:20px 0;font-size:20px}.tiles b{display:block;font-size:46px;font-weight:600}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}#list button{text-align:left;padding:18px;margin:0;font-size:22px}#list small{display:block;color:#8e8e93;font-size:15px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.top .go{min-width:40%;padding:20px}
+.s>div:nth-child(1) b{color:#ffe620}.s>div:nth-child(2) b{color:#ff3b18}.s>div:nth-child(3) b{color:#fa114f}canvas{background:#111}
+#sbar{position:relative;height:12px;margin:54px 50px;border-radius:6px;background:#3a0614}#sbar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#fa114f,#ff6b98)}
+#sbar b{position:absolute;top:-42px;width:90px;height:90px;margin-left:-48px;border-radius:50%;background:#b83260;border:3px solid #ff7aa5;text-align:center;line-height:48px}
+</style></head><body>
+<div id="home">
+<h1>Summit <small style="font-size:18px">r18</small></h1><p id="record"></p>
+<button class="go" id="connect">Connect bike</button><button id="heart">Connect heart rate</button><button id="demo">Demo</button>
+<label><input type="checkbox" id="all"> Show all devices</label>
+<p><label>FTP watts <input id="ftp" type="number" min="50" max="500" style="width:80px"></label></p>
+<p><label>YouTube class link (optional) <input id="yt" style="width:100%" value="https://www.youtube.com/watch?v=TO1h5fbOLAA"></label></p>
+<p id="status" role="status">Not connected.</p><div id="list"></div>
+</div>
+<div id="sum" hidden><div class="top"><div><h2 id="sname"></h2><p id="ssub"></p></div><button class="go" id="done">Done</button></div>
+<div class="tiles" id="tiles"></div><p>Score vs. your best</p><div id="sbar"><i></i><b></b></div><p id="smsg"></p></div>
+<div id="ride" hidden>
+<div id="cue" role="status"></div>
+<div id="stage" hidden><div id="tube"></div><div id="hud"></div></div>
+<div id="panel">
+<div class="coach">
+<svg viewBox="0 0 220 200" role="img" aria-label="Instructor riding a stationary bike" style="border-radius:14px">
+<defs><linearGradient id="skin" x2="1" y2="1"><stop stop-color="#d99a70"/><stop offset="1" stop-color="#8e5537"/></linearGradient>
+<linearGradient id="kit" x2="1" y2="1"><stop stop-color="#ff7a8a"/><stop offset="1" stop-color="#a3264f"/></linearGradient>
+<linearGradient id="bg" x2="0" y2="1"><stop stop-color="#1d2b5c"/><stop offset="1" stop-color="#07091a"/></linearGradient></defs>
+<rect width="220" height="200" fill="url(#bg)"/><path d="M14 0V170M206 0V170" stroke="#7b5cff" stroke-width="5" opacity=".7"/><ellipse cx="110" cy="189" rx="100" ry="9" fill="#2c3570"/>
+<path id="leg2" fill="#5e1a38"/>
+<g fill="none" stroke="#10121c" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M30 187H90M135 187H200M60 187 88 108 110 160 165 92V187"/><path d="M68 100H98" stroke-width="7"/><circle cx="163" cy="158" r="25" fill="#1b1e2e"/><path d="M110 160H163" stroke-width="4"/></g>
+<g id="body">
+<path d="M76 93C78 78 92 66 100 55Q108 45 121 48Q130 54 124 64C114 73 108 83 101 99Q86 108 76 93Z" fill="url(#skin)"/>
+<path d="M97 60Q108 45 121 48Q130 54 124 64L112 77Q101 73 97 60Z" fill="url(#kit)"/>
+<path d="M76 93Q77 84 83 79Q95 81 104 91L101 99Q86 110 76 93Z" fill="url(#kit)"/>
+<path d="M113 52 116 38 128 40 124 55Z" fill="url(#skin)"/>
+<path d="M115 22C118 9 138 10 139 25L142 33 138 35Q138 45 130 47C120 46 114 36 115 22Z" fill="url(#skin)"/>
+<path d="M139 28C142 8 112 5 112 24C97 24 94 40 80 52C98 57 109 47 110 36L118 34Q116 20 128 18Z" fill="#2b1712"/>
+<path d="M130 27q3-2 6 0M131 41q4 2 7-1" stroke="#4a1f1f" stroke-width="1.6" fill="none"/>
+<path d="M120 31Q125 44 137 42" stroke="#111" stroke-width="1.4" fill="none"/><circle cx="137" cy="42" r="2" fill="#111"/>
+<path d="M110 55Q120 49 125 59L141 79 169 71Q177 72 172 78L142 90Q134 90 130 84L112 66Z" fill="url(#skin)"/></g>
+<path d="M162 93 178 72M170 72h16" stroke="#10121c" stroke-width="6" fill="none" stroke-linecap="round"/>
+<path id="leg1" fill="url(#kit)"/></svg>
+<video id="clip" src="instructor.mp4" muted loop playsinline hidden style="width:44%;max-width:300px;border-radius:14px"></video>
+<div id="say" role="status">Ready when you are!</div></div>
+<canvas id="c" aria-label="Mountain showing target effort and your power"></canvas>
+<div class="s"><div><b id="time">0:00</b>time</div><div><b id="hr">--</b>♥ heart rate</div><div><b id="kcal">0</b>calories (est.)</div><div><b id="pw">0</b>watts / <span id="tg"></span></div><div><b id="cad">0</b>rpm / <span id="ca"></span></div><div><b id="res">--</b>resistance %</div><div><b id="left"></b>block left</div></div>
+<p hidden><span id="score"></span> <span id="link"></span></p>
+<div id="ctl"><div id="pad"><button id="end">End ride</button><button id="harder">▲ Harder</button><b id="level">5</b><button class="go" id="pause">Pause</button><button id="easier">▼ Easier</button></div>
+<button id="back">Workout 1 s back</button><button id="ahead">Workout 1 s ahead</button><br><label>🔊 <input id="vol" type="range" min="0" max="1" step=".05" value=".5" aria-label="Music volume"> Music</label><br><label id="ytl">▶ <input id="ytvol" type="range" min="0" max="100" value="100" aria-label="Video volume"> Video</label></div>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const rep=(n,a)=>Array(n).fill(a).flat();
+// [minutes, fraction of FTP, cadence, coaching]
+const rides={
+'Video HIIT (matches the YouTube class)':[[2,.55,90,'Warm up'],[1,.68,88,'Build'],[.5,.83,90,'Lift it'],[1,.68,88,'Settle'],[2,.55,85,'Recover'],
+ ...rep(3,[[1,.75,90,'Steady'],[1,.9,90,'Push'],[.25,1.5,110,'Sprint']]),[2,.55,80,'Recover'],
+ [.5,.75,90,'Steady'],[.5,.9,90,'Push'],[.5,1.5,110,'Sprint'],[1,.55,80,'Recover'],
+ [.5,.75,90,'Steady'],[.5,.9,90,'Push'],[.25,1.5,110,'Sprint'],[1,.55,80,'Cool down']],
+'HIIT 20':[[4,.55,85,'Warm up'],...rep(12,[[.5,1.2,100,'Sprint'],[.5,.5,80,'Recover']]),[4,.45,80,'Cool down']],
+'Test Climb':[[1,.5,80,'Warm up'],[1,.7,80,'Start climbing'],[1,.5,80,'Breathe'],[1,.85,80,'Summit push'],[1,.45,75,'Glide down']],
+'Neon Peaks':[[4,.55,85,'Warm up'],...rep(3,[[3,.8,80,'Climb to the beat'],[1,1,75,'Summit push'],[2,.5,90,'Glide']]),[3,.45,80,'Cool down']],
+'Bass Drop Sprints':[[5,.55,85,'Warm up'],...rep(8,[[.5,1.35,105,'Drop! Sprint'],[1.5,.5,80,'Recover']]),[4,.45,80,'Cool down']],
+'Long Traverse':[[6,.55,85,'Warm up'],...rep(3,[[8,.72,88,'Settle into the groove'],[2,.55,80,'Drink']]),[4,.45,80,'Cool down']]};
+let save={ftp:120,points:0,days:[]};try{Object.assign(save,JSON.parse(localStorage.ridge||'{}'))}catch(e){}
+save.best=save.best||{};const store=()=>{try{localStorage.ridge=JSON.stringify(save)}catch(e){}};
+const total=b=>b.reduce((s,x)=>s+x[0]*60,0);
+function home(){$('record').className='tiles';$('record').innerHTML=`<span>Level<b style="color:#ffe620">${1+Math.floor(save.points/2000)}</b></span><span>Days Ridden<b style="color:#a6ff1f">${save.days.length}</b></span>`;$('ftp').value=save.ftp;$('list').innerHTML='';
+ for(const n in rides){const e=document.createElement('button');e.innerHTML=`${n}<small>${total(rides[n])/60|0} min`+(save.best[n]?` • best ${save.best[n]}`:'')+'</small>';e.onclick=()=>start(n);$('list').append(e)}}
+$('ftp').onchange=e=>{save.ftp=Math.min(500,Math.max(50,+e.target.value||120));store()};
+
+let cp,demo=false,power=0,cad=0,seen=0,q=Promise.resolve(),R,timer;
+const send=b=>{if(cp&&!demo)q=q.then(()=>cp.writeValueWithResponse(new Uint8Array(b))).catch(()=>{$('link').textContent='Resistance command failed.'})};
+let bpm=0,bpmAt=0,strap=false;
+function read(e){const v=e.target.value,f=v.getUint16(0,true);let i=2;const h=b=>f&(1<<b);
+ if(!h(0))i+=2;if(h(1))i+=2;if(h(2)){cad=Math.round(v.getUint16(i,true)/2);i+=2}if(h(3))i+=2;if(h(4))i+=3;
+ if(h(5)){$('res').textContent=v.getInt16(i,true);i+=2}if(h(6)){power=v.getInt16(i,true);i+=2}if(h(7))i+=2;if(h(8))i+=5;if(h(9)&&!strap&&v.getUint8(i)){bpm=v.getUint8(i);bpmAt=Date.now()}seen=Date.now()}
+$('connect').onclick=async()=>{const say=t=>$('status').textContent=t;
+ if(!navigator.bluetooth)return say('Use Chrome or Edge with Bluetooth.');
+ try{const d=await navigator.bluetooth.requestDevice({...($('all').checked?{acceptAllDevices:true}:{filters:[{services:[0x1826]},{namePrefix:'FitSwitch'},{namePrefix:'FITSWITCH'}]}),optionalServices:[0x1826]});
+  say('Connecting...');const s=await(await d.gatt.connect()).getPrimaryService(0x1826),x=await s.getCharacteristic(0x2AD2);
+  x.addEventListener('characteristicvaluechanged',read);await x.startNotifications();demo=false;cp=null;
+  try{const p=await s.getCharacteristic(0x2AD9);await p.startNotifications();cp=p}catch(e){}
+  d.ongattserverdisconnected=()=>{cp=null;seen=0;say('Disconnected.');if(R&&!R.paused)toggle()};
+  say(`Connected to ${d.name||'bike'}. `+(cp?'Auto resistance ready.':'No resistance control.'))
+ }catch(e){say('Could not connect: '+e.message)}};
+$('heart').onclick=async()=>{const say=t=>$('status').textContent=t;
+ try{const d=await navigator.bluetooth.requestDevice({filters:[{services:['heart_rate']}]});
+  const c=await(await(await d.gatt.connect()).getPrimaryService('heart_rate')).getCharacteristic('heart_rate_measurement');
+  c.addEventListener('characteristicvaluechanged',e=>{const v=e.target.value;bpm=v.getUint8(0)&1?v.getUint16(1,true):v.getUint8(1);bpmAt=Date.now()});
+  await c.startNotifications();strap=true;d.ongattserverdisconnected=()=>{strap=false};say('Heart rate connected.')
+ }catch(e){say('Heart rate not connected: '+e.message)}};
+$('demo').onclick=()=>{demo=true;$('status').textContent='Demo on. Pick a ride.'};
+
+// Coach: spoken calls and a pedaling figure
+let quiet=false,lastI=-1,warned=-1,talk=0,angle=0,prev=0;
+const vol=()=>+$('vol').value,duck=k=>{if(out)out.gain.value=vol()*.6*k;player.volume=vol()*k};
+function coach(text){$('say').textContent=text;talk=R?R.t:0;if(quiet||!window.speechSynthesis)return;speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(text),v=speechSynthesis.getVoices();u.voice=v.find(x=>/^en/i.test(x.lang)&&/female|zira|samantha|aria|jenny|karen|libby|sonia/i.test(x.name))||null;
+ u.lang='en-US';u.rate=1.08;u.pitch=1.15;u.onstart=()=>duck(.3);u.onend=u.onerror=()=>duck(1);speechSynthesis.speak(u)}
+function call(i,p){if(i==0)return"Hey! Let's warm up. Easy legs.";if(i==R.b.length-1)return'Cool down. Breathe deep. You did it.';
+ if(p>=1.2)return'Sprint! Up, up, up! Go go go!';if(p>=.8)return'Up, up, up! Push it!';if(p<.6)return'Break time. Breathe. Shake it out.';return'Find your rhythm. Hold it steady.'}
+// a tapered, rounded limb segment
+function limb(x1,y1,x2,y2,a,b){const t=Math.atan2(y2-y1,x2-x1),x=-Math.sin(t),y=Math.cos(t);
+ return`M${x1+x*a} ${y1+y*a}Q${(x1+x2)/2+x*(a+1)} ${(y1+y2)/2+y*(a+1)} ${x2+x*b} ${y2+y*b}A${b} ${b} 0 0 0 ${x2-x*b} ${y2-y*b}L${x1-x*a} ${y1-y*a}A${a} ${a} 0 0 0 ${x1+x*a} ${y1+y*a}Z`}
+const clip=$('clip');clip.muted=true;
+const showClip=()=>{clip.hidden=false;document.querySelector('.coach svg').setAttribute('hidden','')};
+clip.onloadeddata=showClip;if(clip.readyState>1)showClip();
+// YouTube class: embedded player replaces the drawn coach, synth and voice
+let tubing=false;
+// YouTube's player API reports the video position, which drives the workout clock
+let ytp=null,ready=false;
+document.head.append(Object.assign(document.createElement('script'),{src:'https://www.youtube.com/iframe_api'}));
+const tube=cmd=>{if(ready)ytp[cmd]()};
+function closeTube(){ready=false;ytp=null;$('tube').replaceChildren()}
+function openTube(){closeTube();const id=($('yt').value.match(/(?:v=|youtu\.be\/|shorts\/)([\w-]{11})/)||[])[1];const file=location.protocol==='file:';tubing=!!id&&!file;
+ $('stage').hidden=!tubing;const S=document.querySelector('.s'),P=$('score').parentNode;if(tubing){$('hud').append($('cue'),S,$('c'));$('stage').append($('ctl'))}else{$('stage').before($('cue'));P.before($('c'),S);P.after($('ctl'))}document.body.classList.toggle('v',tubing);document.querySelector('.coach').hidden=tubing;
+ if(id&&file)$('say').textContent='YouTube only plays from your github.io address, not from a downloaded file.';
+ if(tubing){const f=document.createElement('iframe');f.allow='autoplay; encrypted-media; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';
+  f.src=`https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&fs=0&enablejsapi=1&origin=${location.origin}`;$('tube').append(f);
+  if(window.YT&&YT.Player)ytp=new YT.Player(f,{events:{onReady:()=>{ready=true;ytp.setVolume(+$('ytvol').value)},onStateChange:e=>{if(R&&e.data==0)return finish();if(R&&(e.data==2&&!R.paused||e.data==1&&R.paused))toggle()}}});
+  }
+ quiet=tubing;muted=false;$('vol').value=tubing?0:.5;duck(1);$('ytl').hidden=!tubing}
+function pedal(now){
+ if(!clip.hidden){if(R.paused||!cad)clip.pause();else{clip.playbackRate=Math.min(1.8,Math.max(.5,cad/80));if(clip.paused)clip.play().catch(()=>{})}}angle+=Math.min(.1,(now-prev)/1000)*(still||R.paused?0:cad/60*6.283);prev=now;
+ for(const[id,o]of[['leg1',0],['leg2',3.1416]]){const fx=110+20*Math.cos(angle+o),fy=160+20*Math.sin(angle+o),dx=fx-84,dy=fy-98,d=Math.min(95.9,Math.hypot(dx,dy)),a=Math.atan2(dy,dx)-Math.acos(d/96);
+  const kx=84+48*Math.cos(a),ky=98+48*Math.sin(a);
+  $(id).setAttribute('d',limb(84,96,kx,ky,13,7)+limb(kx,ky,fx,fy-4,7,3.5)+`M${fx-7} ${fy-6}q12-3 18 4v4h-18Z`)}
+ $('body').setAttribute('transform',still?'':`translate(0 ${Math.sin(angle*2)*(heat>.75?3:1)})`)}
+
+// Original synth music, generated live
+let A,out,noise,step=0,next=0,heat=.5,muted=false,beat=0;
+function tone(t,f,d,type,g,end){const o=A.createOscillator(),a=A.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(end)o.frequency.exponentialRampToValueAtTime(end,t+d);a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(a).connect(out);o.start(t);o.stop(t+d)}
+function hat(t,g){const s=A.createBufferSource(),f=A.createBiquadFilter(),a=A.createGain();s.buffer=noise;f.type='highpass';f.frequency.value=7000;a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.001,t+.05);s.connect(f).connect(a).connect(out);s.start(t);s.stop(t+.06)}
+const player=new Audio();let tracks=[],tn=0;
+const playTrack=()=>{player.src=tracks[tn%tracks.length];player.play()};player.onended=()=>{tn++;playTrack()};
+function music(){if(!A||!R||R.paused||muted||tracks.length){next=0;return}
+ const len=60/(heat>1?140:heat>.7?132:124)/4;if(next<A.currentTime)next=A.currentTime+.05;
+ while(next<A.currentTime+.2){const s=step%16,root=[55,43.65,65.4,49][(step>>5)%4];
+  if(s%4==0){tone(next,150,.22,'sine',.9,40);beat=performance.now()}
+  if(s%4==2){hat(next,.25);tone(next,root*2,len*1.8,'sawtooth',.16)}
+  if(heat>.65&&s%2)hat(next,.09);
+  if(heat>.65&&(s==4||s==12))hat(next,.45);
+  if(heat>.75)tone(next,root*8*[1,1.5,2,1.2,1.5,2,3,2][step%8],len,'square',.035);
+  next+=len;step++}}
+setInterval(music,50);
+$('vol').oninput=()=>duck(1);$('ytvol').oninput=e=>{if(ready)ytp.setVolume(+e.target.value)};
+
+function start(name){if(!demo&&!seen){$('status').textContent='Connect your bike or choose Demo first.';return}
+ if(!A){A=new AudioContext();out=A.createGain();out.gain.value=$('vol').value*.6;out.connect(A.destination);noise=A.createBuffer(1,4000,A.sampleRate);noise.getChannelData(0).forEach((_,i,d)=>d[i]=Math.random()*2-1)}
+ A.resume();if(tracks.length)player.play();
+ R={name,b:rides[name],t:0,T:total(rides[name]),bias:1,level:5,kcal:0,work:0,active:0,hs:0,ht:0,score:0,combo:0,paused:false,last:Date.now(),sent:0,trail:[]};lastI=warned=-1;$('level').textContent=5;openTube();
+ $('home').hidden=true;$('ride').hidden=false;$('pause').textContent='Pause';send([0]);send([7]);timer=setInterval(tick,100);tick();draw()}
+const block=t=>{let e=0;for(let i=0;i<R.b.length;i++){e+=R.b[i][0]*60;if(t<e)return[i,e]}return[R.b.length-1,e]};
+function tick(){const now=Date.now(),dt=(now-R.last)/1000;R.last=now;if(ready){R.t=Math.max(0,ytp.getCurrentTime()-.4+(save.off||0));R.trail=R.trail.filter(x=>x[0]<R.t)}else if(!R.paused)R.t+=dt;if(R.t>=R.T)return finish();
+ const[i,end]=block(R.t),[,p,rpm,line]=R.b[i],tg=Math.round(save.ftp*p*R.bias),left=Math.ceil(end-R.t),n=R.b[i+1];heat=p;
+ if(demo){power=Math.round(tg*(1+.04*Math.sin(R.t*1.7)));cad=rpm+Math.round(2*Math.sin(R.t*.7))}else if(now-seen>4000)power=cad=0;
+ if(!R.paused){R.kcal+=power*dt/1000;R.work+=power*dt;R.active+=dt;if(Date.now()-bpmAt<5000){R.hs+=bpm*dt;R.ht+=dt}if(tg!==R.sent){send([5,tg&255,tg>>8]);R.sent=tg}
+  R.combo=Math.abs(power-tg)<=tg*.12?R.combo+dt:0;const mult=Math.min(4,1+(R.combo/30|0));
+  if(R.combo)R.score+=dt*mult*(Math.abs(cad-rpm)<=7?2:1)/2;if(!R.trail.length||R.t-R.trail[R.trail.length-1][0]>=.5)R.trail.push([R.t,power])}
+ if(!R.paused){if(i!==lastI){lastI=i;coach(call(i,p))}
+  else if(left<=10&&n&&warned!==i){warned=i;coach(n[1]>p?'Get ready to push!':'Ease off soon.')}
+  else if(R.t-talk>(p>=.8?30:75)&&left>15)coach(p>=.8?['Up, up, up!',"Don't stop now!",'You are stronger than this hill!'][R.t/30%3|0]:['Looking great. Keep breathing.','Relax your shoulders. Nice work.'][R.t/75%2|0])}
+ $('cue').textContent=R.paused?'Paused':left<=10&&n?`Get ready: ${n[3]}`:line;
+ $('time').textContent=`${String(R.t/60|0).padStart(2,'0')}:${String(R.t%60|0).padStart(2,'0')}`;$('time').parentNode.style.setProperty('--p',(1-left/(R.b[i][0]*60))*100+'%');$('hr').textContent=now-bpmAt<5000?bpm:'--';$('kcal').textContent=Math.round(R.kcal);$('pw').textContent=power;$('cad').textContent=cad;$('tg').textContent=tg;$('ca').textContent=rpm;
+ $('left').textContent=`${left/60|0}:${String(left%60).padStart(2,'0')}`;
+ $('score').textContent=`${R.score|0} points, combo ×${Math.min(4,1+(R.combo/30|0))}.`;
+ $('link').textContent=demo?'Demo':now-seen<4000?'Bike data live':'No bike data'}
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const icon=new Image();icon.src="data:image/svg+xml,"+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' width='80' height='80' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><circle cx='25' cy='7' r='3.5' fill='white' stroke='none'/><path d='M23 12 15 19 22 24 19 31M22 13 25 18 31 18M11 20h8M14 21l5 10 10-11v15M31 18l-2 2M9 35h23M19 31 10 35'/><circle cx='19' cy='30' r='4'/></svg>");
+function draw(){if(!R)return;pedal(performance.now());
+ const c=$('c'),g=c.getContext('2d'),W=c.width=c.clientWidth,H=c.height=c.clientHeight;
+ const max=Math.max(...R.b.map(x=>x[1]))*R.bias*1.1,q=H<140?10:18,r=H<140?19:32,e=r*1.45,X=t=>e+t/R.T*(W-2*e),Y=f=>H-r-3-f/max*(H-2*r-6);
+ g.fillStyle='rgba(40,40,36,.85)';g.fillRect(0,0,W,H);g.lineCap=g.lineJoin='round';
+ // workout profile: faded ahead, bright pink behind the rider
+ const path=()=>{g.beginPath();let t=0;for(const[m,p]of R.b){g.lineTo(X(t)+2,Y(p*R.bias));t+=m*60;g.lineTo(X(t)-2,Y(p*R.bias))}g.stroke()};
+ g.lineWidth=q/3;g.strokeStyle='#ff5c8f55';path();
+ g.save();g.beginPath();g.rect(0,0,X(R.t),H);g.clip();g.strokeStyle='#ff2d6f';path();g.restore();
+ // your actual power
+ g.lineWidth=2;g.strokeStyle='#fff';g.beginPath();R.trail.forEach(([t,w])=>g.lineTo(X(t),Y(Math.min(w/save.ftp,max))));g.stroke();
+ const x=X(R.t),y=Y(R.b[block(R.t)[0]][1]*R.bias);
+ g.fillStyle='#4a0d22';g.beginPath();g.moveTo(x-r*1.4,y);g.quadraticCurveTo(x,y-r*1.25,x+r*1.4,y);g.quadraticCurveTo(x,y+r*1.25,x-r*1.4,y);g.fill();
+ g.fillStyle='#b83260';g.strokeStyle='#ff7aa5';g.lineWidth=r/7;g.beginPath();g.arc(x,y,r-r/14,0,7);g.fill();g.stroke();
+ if(icon.complete)g.drawImage(icon,x-r*.68,y-r*.68,r*1.36,r*1.36);
+ requestAnimationFrame(draw)}
+function summary(score,msg){const best=Math.max(save.best[R.name]||0,score,1),pc=score/best*100,t=R.active|0;
+ $('sname').textContent=R.name;$('ssub').textContent=`${total(R.b)/60|0} min workout`;$('smsg').textContent=msg;
+ $('tiles').innerHTML=[['Total Time',`${t/60|0}:${String(t%60).padStart(2,'0')}`,'#ffe620'],['Avg. Heart Rate',R.ht?Math.round(R.hs/R.ht)+' BPM':'--','#ff3b18'],
+  ['Calories (est.)',Math.round(R.kcal)+' CAL','#fa114f'],['Avg. Power',Math.round(R.work/(R.active||1))+' W','#64d2ff']].map(([l,v,c])=>`<span>${l}<b style="color:${c}">${v}</b></span>`).join('');
+ $('sbar').firstChild.style.width=$('sbar').lastChild.style.left=pc+'%'}
+$('sbar').lastChild.style.background=`#b83260 url("${icon.src}") center/68% no-repeat`;
+$('done').onclick=()=>{$('sum').hidden=true;$('home').hidden=false};
+function toggle(){R.paused=!R.paused;R.sent=0;$('pause').textContent=R.paused?'Resume':'Pause';tube(R.paused?'pauseVideo':'playVideo');if(R.paused){send([5,50,0]);player.pause();coach('Paused. Catch your breath.')}else if(tracks.length)player.play()}
+function finish(){clearInterval(timer);send([5,50,0]);player.pause();const s=R.score|0;let msg=`${R.name}: ${s} points, about ${Math.round(R.kcal)} calories.`;
+ if(!demo&&R.t>=240){if(s>(save.best[R.name]||0)){save.best[R.name]=s;msg+=' New personal best!'}save.points+=s;const d=new Date().toLocaleDateString('en-CA');if(!save.days.includes(d))save.days.push(d);store()}
+ coach('Amazing work! I am proud of you.');closeTube();document.body.classList.remove('v');summary(s,msg);R=null;$('ride').hidden=true;$('sum').hidden=false;$('status').textContent=msg;home()}
+$('pause').onclick=toggle;$('end').onclick=finish;
+const setLevel=d=>{if(!R)return;R.level=Math.min(10,Math.max(1,R.level+d));R.bias=1+(R.level-5)*.06;$('level').textContent=R.level;tick()};
+$('easier').onclick=()=>setLevel(-1);$('harder').onclick=()=>setLevel(1);
+const nudge=d=>{if(!R)return;if(ready){save.off=(save.off||0)+d;store()}else R.t=Math.max(0,R.t+d);R.trail=R.trail.filter(p=>p[0]<=R.t);tick()};
+$('back').onclick=()=>nudge(-1);$('ahead').onclick=()=>nudge(1);
+home();
+</script></body></html>
